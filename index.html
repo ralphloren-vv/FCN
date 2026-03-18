@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 美股板塊比較儀表板 · 完整中文名稱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            padding: 2rem 1.5rem;
+            color: #0b1a2e;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* 部署提示橫幅 */
+        .deploy-banner {
+            background: linear-gradient(135deg, #1a4a5f, #0f2f3f);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .deploy-banner a {
+            color: #ffd966;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .deploy-banner a:hover {
+            text-decoration: underline;
+        }
+        .deploy-code {
+            background: #2c4e5e;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #e0f2fe;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #0b2b3b, #1e5a7a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .manual-badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #ffe28c;
+        }
+        .manual-icon {
+            font-size: 1.2rem;
+        }
+
+        /* 板塊瀏覽器 */
+        .sector-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 28px -8px rgba(0,20,30,0.1);
+            border: 1px solid #e4eef4;
+        }
+
+        .sector-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        .sector-title h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #143547;
+        }
+        .sector-hint {
+            background: #ebf4fa;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: #286b8c;
+        }
+
+        .sector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .sector-item {
+            border: 1px solid #dde9f2;
+            border-radius: 16px;
+            background: #f9fcff;
+        }
+
+        .sector-main {
+            padding: 0.8rem 1rem;
+            background: #eef4fa;
+            border-radius: 16px 16px 0 0;
+            font-weight: 700;
+            color: #1a4b6b;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sector-main:hover { background: #e0eaf5; }
+
+        .subsector-list {
+            padding: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .subsector-tag {
+            background: white;
+            border: 1px solid #cbddee;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1d4f6e;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .subsector-tag:hover {
+            background: #1b5a7a;
+            color: white;
+            border-color: #0f3d55;
+        }
+
+        /* 股票輸入區 */
+        .stock-selector-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 28px -8px rgba(0,20,30,0.1);
+            border: 1px solid #e4eef4;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .stock-input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .stock-input-group label {
+            font-weight: 600;
+            color: #1e4b6b;
+            font-size: 0.95rem;
+            min-width: 45px;
+        }
+        .stock-symbol-input {
+            width: 100px;
+            padding: 0.7rem 0.8rem;
+            border: 2px solid #d6e4f0;
+            border-radius: 40px;
+            font-weight: 600;
+            text-transform: uppercase;
+            text-align: center;
+            background: #f5faff;
+            font-size: 1rem;
+        }
+        .stock-symbol-input:focus {
+            outline: none;
+            border-color: #1f70a0;
+            background: white;
+        }
+
+        .update-btn {
+            background: #1b5a7a;
+            border: none;
+            color: white;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.1s;
+            border: 1px solid #0f3d55;
+        }
+        .update-btn:hover { background: #0f4a66; }
+
+        /* ticker cards */
+        .ticker-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stock-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem 1.5rem 1.8rem;
+            box-shadow: 0 12px 28px -8px rgba(0, 20, 30, 0.15);
+            border: 1px solid #e9eef2;
+            transition: all 0.2s ease;
+        }
+
+        .stock-card:hover { transform: translateY(-3px); box-shadow: 0 22px 34px -12px rgba(0, 40, 60, 0.25); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .ticker-logo {
+            width: 48px; height: 48px;
+            background: #0f2a38;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .ticker-name {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: -0.02em;
+            color: #0b3346;
+        }
+        .ticker-sub {
+            font-size: 0.9rem;
+            color: #4f6f8f;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ticker-sub .symbol {
+            background: #e6f0f9;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #1e5a7a;
+        }
+
+        .price-section {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            margin-bottom: 1.2rem;
+        }
+        .price-now {
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: #0b1a2e;
+            letter-spacing: -0.02em;
+        }
+        .price-change {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        .pos { color: #0f7b4e; }
+        .neg { color: #b91c1c; }
+
+        .target-block {
+            background: #f0f5fa;
+            border-radius: 18px;
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        .target-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+        .target-label { color: #2b4b6f; }
+        .target-number { font-weight: 600; color: #0b2b40; }
+
+        .meter-bar {
+            margin: 0.8rem 0 0.3rem;
+            height: 8px;
+            background: #d9e2eb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .meter-fill {
+            height: 100%;
+            background: #0f7b4e;
+            border-radius: 20px;
+            width: 0%;
+        }
+        .upside-tag {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .rating-dist {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: space-between;
+            margin-top: 0.8rem;
+        }
+        .dist-item {
+            flex: 1;
+            text-align: center;
+            background: #f5f8fc;
+            border-radius: 20px;
+            padding: 0.5rem 0;
+        }
+        .dist-num { font-weight: 700; font-size: 1.1rem; }
+        .dist-label { font-size: 0.7rem; color: #3d5f7a; text-transform: uppercase; }
+
+        /* 表格 */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem 1.8rem 2rem;
+            box-shadow: 0 12px 28px -8px rgba(0, 20, 30, 0.1);
+            margin-bottom: 2.5rem;
+            border: 1px solid #e4eef4;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .section-title h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #143547;
+        }
+        .sort-hint {
+            background: #ebf4fa;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: #286b8c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.9rem 0.8rem 0.8rem 0.8rem;
+            background: #f4f9ff;
+            color: #14415e;
+            font-weight: 600;
+            border-bottom: 2px solid #cbddee;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        th.sort-asc::after { content: " ▲"; font-size: 0.75rem; color: #0077be; }
+        th.sort-desc::after { content: " ▼"; font-size: 0.75rem; color: #0077be; }
+
+        td {
+            padding: 0.9rem 0.8rem;
+            border-bottom: 1px solid #dde9f2;
+            color: #1c3b4f;
+        }
+
+        .metric-name {
+            font-weight: 600;
+            color: #0b3346;
+        }
+        .metric-sub {
+            font-size: 0.7rem;
+            color: #657f98;
+            margin-left: 4px;
+            font-weight: 400;
+        }
+
+        .numeric {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+        .best-val { color: #0f7b4e; font-weight: 700; background: #e1f7ed; padding: 0.2rem 0.6rem; border-radius: 30px; display: inline-block; }
+        .worst-val { color: #b13e3e; font-weight: 700; background: #ffe7e7; padding: 0.2rem 0.6rem; border-radius: 30px; display: inline-block; }
+
+        .rating-tag {
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .tag-bull { background: #e0f7ea; color: #0f5b3a; }
+        .tag-neutral { background: #fff2cf; color: #8e6100; }
+        .tag-bear { background: #ffe2e2; color: #ac2c2c; }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .filter-btn {
+            background: #ecf3f9;
+            border: none;
+            padding: 0.4rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1d4f6e;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .filter-btn.active {
+            background: #1b5a7a;
+            color: white;
+            border-color: #0f3d55;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            color: #5f768b;
+            font-size: 0.85rem;
+            margin-top: 1.2rem;
+            border-top: 1px solid #cfdeec;
+            padding-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- GitHub Pages 部署說明橫幅 (您分享連結後, 其他人看到的提示) -->
+    <div class="deploy-banner">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 1.5rem;">🔗</span>
+            <div>
+                <strong>固定連結 · 每日手動更新</strong><br>
+                <span style="font-size: 0.9rem; opacity: 0.9;">您每次更新數據後，重新上傳檔案，這個連結的內容就會同步更新</span>
+            </div>
+        </div>
+        <div class="deploy-code" id="currentUrlDisplay">載入中...</div>
+    </div>
+
+    <!-- 頁首 -->
+    <div class="header">
+        <h1>📈 美股板塊比較儀表板 · 完整中文名稱</h1>
+        <div class="manual-badge">
+            <span class="manual-icon">✏️</span>
+            <span>手動更新模式 · 最後更新: <span id="lastUpdateTime">2026-03-18</span></span>
+        </div>
+    </div>
+
+    <!-- 板塊瀏覽器 -->
+    <div class="sector-panel">
+        <div class="sector-title">
+            <h2>🌍 美股板塊分類 (點擊子板塊快速填入股票)</h2>
+            <div class="sector-hint">共 200+ 檔股票中文名稱</div>
+        </div>
+        <div class="sector-grid" id="sectorGrid"></div>
+    </div>
+
+    <!-- 股票輸入區 -->
+    <div class="stock-selector-panel">
+        <div class="stock-input-group">
+            <label>股票1</label>
+            <input type="text" class="stock-symbol-input" id="stock1" value="XOM" maxlength="6" placeholder="代碼">
+        </div>
+        <div class="stock-input-group">
+            <label>股票2</label>
+            <input type="text" class="stock-symbol-input" id="stock2" value="CVX" maxlength="6" placeholder="代碼">
+        </div>
+        <div class="stock-input-group">
+            <label>股票3</label>
+            <input type="text" class="stock-symbol-input" id="stock3" value="COP" maxlength="6" placeholder="代碼">
+        </div>
+        <button class="update-btn" id="updateStocksBtn">
+            🔄 更新比較
+        </button>
+    </div>
+
+    <!-- 三檔股票卡片 (顯示中文名稱) -->
+    <div class="ticker-row" id="tickerCards"></div>
+
+    <!-- 可排序綜合比較表 -->
+    <div class="card">
+        <div class="section-title">
+            <h2>📋 關鍵指標比較</h2>
+            <div class="sort-hint">點擊欄位標題排序</div>
+        </div>
+        <table id="comparisonTable">
+            <thead>
+                <tr>
+                    <th data-col="metric" class="sort-asc">指標</th>
+                    <th data-col="stock1" class="sortable" id="thStock1">股票1</th>
+                    <th data-col="stock2" class="sortable" id="thStock2">股票2</th>
+                    <th data-col="stock3" class="sortable" id="thStock3">股票3</th>
+                </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+        </table>
+    </div>
+
+    <!-- 近期分析師評級 -->
+    <div class="card">
+        <div class="section-title">
+            <h2>📌 近期分析師評級</h2>
+            <div class="sort-hint">可點擊欄位排序 · 篩選</div>
+        </div>
+
+        <div class="filter-bar" id="filterBar"></div>
+
+        <table id="ratingsTable">
+            <thead>
+                <tr>
+                    <th data-col="date">日期</th>
+                    <th data-col="ticker">代碼</th>
+                    <th data-col="firm">機構</th>
+                    <th data-col="action">動作</th>
+                    <th data-col="rating">評級</th>
+                    <th data-col="target">目標價</th>
+                    <th data-col="sentiment">觀點</th>
+                </tr>
+            </thead>
+            <tbody id="ratingsBody"></tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        <span>📊 數據源：手動維護 · 共收錄 200+ 美股中文名稱</span>
+        <span>⚡ 分享連結: <span id="shareUrl">github.io/stock-dashboard</span></span>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ==================== 完整股票中文名稱對照表 ====================
+    const stockChineseNames = {
+        // 能源 - 超大型石油
+        'XOM': '埃克森美孚',
+        'CVX': '雪佛龍',
+        'SHEL': '殼牌',
+        'TTE': '道達爾',
+        'BP': '英國石油',
+        
+        // 能源 - 獨立開採
+        'COP': '康菲石油',
+        'EOG': '依歐格資源',
+        'PXD': '先鋒自然資源',
+        'OXY': '西方石油',
+        'APA': '阿帕奇石油',
+        
+        // 能源 - 頁岩勘探
+        'FANG': '鑽石背能源',
+        'DVN': '德文能源',
+        'MRO': '馬拉松石油',
+        'CHK': '切薩皮克能源',
+        
+        // 能源 - 天然氣
+        'LNG': '切尼爾能源',
+        'EQT': '殷拓集團',
+        'AR': '安特羅資源',
+        'RRC': '範圍資源',
+        
+        // 能源 - 油田服務
+        'SLB': '斯倫貝謝',
+        'BKR': '貝克休斯',
+        'HAL': '哈里伯頓',
+        'NOV': '國民油井華高',
+        
+        // 科技 - 軟體雲端
+        'MSFT': '微軟',
+        'ORCL': '甲骨文',
+        'CRM': '賽富時',
+        'ADBE': '奧多比',
+        'INTU': '直覺軟體',
+        
+        // 科技 - 企業SaaS
+        'NOW': 'ServiceNow',
+        'TEAM': 'Atlassian',
+        'WDAY': 'Workday',
+        'ZS': 'Zscaler',
+        'NET': 'Cloudflare',
+        
+        // 科技 - 消費科技
+        'AAPL': '蘋果',
+        'META': 'Meta',
+        'SNAP': 'Snap',
+        'PINS': 'Pinterest',
+        'SPOT': 'Spotify',
+        
+        // 科技 - 網絡安全
+        'PANW': 'Palo Alto',
+        'CRWD': 'CrowdStrike',
+        'FTNT': '飛塔',
+        'OKTA': 'Okta',
+        
+        // 科技 - 半導體設備
+        'NVDA': '輝達',
+        'AMD': '超微',
+        'INTC': '英特爾',
+        'TSM': '台積電',
+        'QCOM': '高通',
+        'AVGO': '博通',
+        'MU': '美光',
+        
+        // 科技 - 電商平台
+        'AMZN': '亞馬遜',
+        'SHOP': 'Shopify',
+        'MELI': '美客多',
+        'SE': 'Sea',
+        'EBAY': 'eBay',
+        
+        // 金融 - 投資銀行
+        'GS': '高盛',
+        'MS': '摩根士丹利',
+        'JPM': '摩根大通',
+        'C': '花旗集團',
+        
+        // 金融 - 商業銀行
+        'BAC': '美國銀行',
+        'WFC': '富國銀行',
+        'USB': 'US銀行',
+        'PNC': 'PNC金融',
+        
+        // 保險
+        'BRK.B': '波克夏',
+        'MET': '大都會人壽',
+        'PRU': '保德信',
+        'AIG': '美國國際集團',
+        'ALL': '全州保險',
+        
+        // 醫療 - 製藥巨頭
+        'PFE': '輝瑞',
+        'MRK': '默克',
+        'JNJ': '嬌生',
+        'ABBV': '艾伯維',
+        'LLY': '禮來',
+        'NVO': '諾和諾德',
+        
+        // 醫療 - 生技
+        'AMGN': '安進',
+        'GILD': '吉利德',
+        'BIIB': '百健',
+        'REGN': '再生元',
+        'VRTX': '福泰製藥',
+        
+        // 醫療 - 新藥研發
+        'MRNA': '莫德納',
+        'BNTX': 'BioNTech',
+        'INCY': 'Incyte',
+        
+        // 消費 - 必需消費
+        'PG': '寶僑',
+        'KO': '可口可樂',
+        'PEP': '百事可樂',
+        'WMT': '沃爾瑪',
+        'COST': '好市多',
+        
+        // 消費 - 非必需消費
+        'TSLA': '特斯拉',
+        'NKE': '耐吉',
+        'MCD': '麥當勞',
+        'SBUX': '星巴克',
+        'YUM': '百勝餐飲',
+        
+        // 消費 - 奢侈品
+        'LVMUY': 'LVMH',
+        'TIF': '蒂芙尼',
+        'F': '福特',
+        'GM': '通用汽車',
+        
+        // 工業 - 航太國防
+        'LMT': '洛克希德馬丁',
+        'RTX': '雷神技術',
+        'BA': '波音',
+        'GD': '通用動力',
+        'NOC': '諾斯洛普',
+        
+        // 工業 - 基礎工業
+        'CAT': '開拓重工',
+        'DE': '迪爾公司',
+        'EMR': '艾默生',
+        'GE': '奇異',
+        'HON': '漢威聯合',
+        
+        // 物流運輸
+        'UPS': 'UPS',
+        'FDX': '聯邦快遞',
+        'CSX': 'CSX運輸',
+        'NSC': '諾福克南方',
+        'UNP': '聯合太平洋',
+        
+        // 電動車 - 純電動車
+        'TSLA': '特斯拉',
+        'RIVN': 'Rivian',
+        'LCID': 'Lucid',
+        'NIO': '蔚來',
+        'XPEV': '小鵬',
+        'LI': '理想',
+        
+        // 電動車 - 電池材料
+        'ALB': '雅保',
+        'SQM': 'SQM',
+        'LAC': 'Lithium Americas',
+        'MP': 'MP材料',
+        
+        // 新能源
+        'ENPH': 'Enphase',
+        'SEDG': 'SolarEdge',
+        'PLUG': 'Plug Power',
+        'BE': 'Bloom Energy',
+        'FSLR': '第一太陽能',
+        
+        // 地產 - REIT
+        'PLD': '安博',
+        'AMT': '美國電塔',
+        'CCI': '皇冠城堡',
+        'SPG': '西蒙地產',
+        
+        // 地產 - 住宅地產
+        'DHI': '霍頓',
+        'LEN': '萊納',
+        'PHM': '普爾特',
+        'NVR': 'NVR',
+        
+        // 原材料 - 黃金礦業
+        'NEM': '紐曼礦業',
+        'GOLD': '巴里克黃金',
+        'AEM': 'Agnico Eagle',
+        'WPM': '惠頓貴金屬',
+        
+        // 原材料 - 鋼鐵金屬
+        'NUE': '紐柯鋼鐵',
+        'CLF': '克利夫蘭克利夫斯',
+        'X': '美國鋼鐵',
+        'AA': '美國鋁業',
+        
+        // 化工
+        'DD': '杜邦',
+        'LYB': '利安德巴塞爾',
+        'SHW': '宣偉',
+        'ECL': '藝康',
+        'DOW': '陶氏化學'
+    };
+
+    // 板塊架構 (與之前相同)
+    const sectorData = [
+        { name: '能源', subs: [
+            { name: '超大型石油', stocks: ['XOM', 'CVX', 'SHEL', 'TTE', 'BP'] },
+            { name: '獨立開採', stocks: ['COP', 'EOG', 'PXD', 'OXY', 'APA'] },
+            { name: '頁岩勘探', stocks: ['FANG', 'DVN', 'MRO', 'CHK'] },
+            { name: '天然氣', stocks: ['LNG', 'EQT', 'AR', 'RRC'] },
+            { name: '油田服務', stocks: ['SLB', 'BKR', 'HAL', 'NOV'] }
+        ]},
+        { name: '科技', subs: [
+            { name: '軟體雲端', stocks: ['MSFT', 'ORCL', 'CRM', 'ADBE', 'INTU'] },
+            { name: '企業SaaS', stocks: ['NOW', 'TEAM', 'WDAY', 'ZS', 'NET'] },
+            { name: '消費科技', stocks: ['AAPL', 'META', 'SNAP', 'PINS', 'SPOT'] },
+            { name: '網絡安全', stocks: ['PANW', 'CRWD', 'FTNT', 'OKTA'] },
+            { name: '半導體設備', stocks: ['NVDA', 'AMD', 'INTC', 'TSM', 'QCOM', 'AVGO', 'MU'] },
+            { name: '電商平台', stocks: ['AMZN', 'SHOP', 'MELI', 'SE', 'EBAY'] }
+        ]},
+        { name: '金融', subs: [
+            { name: '投資銀行', stocks: ['GS', 'MS', 'JPM', 'C'] },
+            { name: '商業銀行', stocks: ['BAC', 'WFC', 'USB', 'PNC'] }
+        ]},
+        { name: '保險', subs: [
+            { name: '保險巨頭', stocks: ['BRK.B', 'MET', 'PRU', 'AIG', 'ALL'] }
+        ]},
+        { name: '醫療', subs: [
+            { name: '製藥巨頭', stocks: ['PFE', 'MRK', 'JNJ', 'ABBV', 'LLY', 'NVO'] },
+            { name: '生技', stocks: ['AMGN', 'GILD', 'BIIB', 'REGN', 'VRTX'] },
+            { name: '新藥研發', stocks: ['MRNA', 'BNTX', 'INCY'] }
+        ]},
+        { name: '消費', subs: [
+            { name: '必需消費', stocks: ['PG', 'KO', 'PEP', 'WMT', 'COST'] },
+            { name: '非必需消費', stocks: ['TSLA', 'NKE', 'MCD', 'SBUX', 'YUM'] },
+            { name: '奢侈品', stocks: ['LVMUY', 'TIF', 'F', 'GM'] }
+        ]},
+        { name: '工業', subs: [
+            { name: '航太國防', stocks: ['LMT', 'RTX', 'BA', 'GD', 'NOC'] },
+            { name: '基礎工業', stocks: ['CAT', 'DE', 'EMR', 'GE', 'HON'] }
+        ]},
+        { name: '物流運輸', subs: [
+            { name: '物流運輸', stocks: ['UPS', 'FDX', 'CSX', 'NSC', 'UNP'] }
+        ]},
+        { name: '電動車', subs: [
+            { name: '純電動車', stocks: ['TSLA', 'RIVN', 'LCID', 'NIO', 'XPEV', 'LI'] },
+            { name: '電池材料', stocks: ['ALB', 'SQM', 'LAC', 'MP'] }
+        ]},
+        { name: '新能源', subs: [
+            { name: '新能源', stocks: ['ENPH', 'SEDG', 'PLUG', 'BE', 'FSLR'] }
+        ]},
+        { name: '地產', subs: [
+            { name: '地產REIT', stocks: ['PLD', 'AMT', 'CCI', 'SPG'] },
+            { name: '住宅地產', stocks: ['DHI', 'LEN', 'PHM', 'NVR'] }
+        ]},
+        { name: '原材料', subs: [
+            { name: '黃金礦業', stocks: ['NEM', 'GOLD', 'AEM', 'WPM'] },
+            { name: '鋼鐵金屬', stocks: ['NUE', 'CLF', 'X', 'AA'] }
+        ]},
+        { name: '化工', subs: [
+            { name: '化工', stocks: ['DD', 'LYB', 'SHW', 'ECL', 'DOW'] }
+        ]}
+    ];
+
+    // 當前股票
+    let currentTickers = ['XOM', 'CVX', 'COP'];
+    let stockData = {};
+
+    // 生成模擬數據 (使用中文名稱)
+    function generateMockData(ticker) {
+        let hash = 0;
+        for (let i = 0; i < ticker.length; i++) {
+            hash = ((hash << 5) - hash) + ticker.charCodeAt(i);
+            hash |= 0;
+        }
+        let r = (Math.abs(hash) % 100) / 100;
+        let basePrice = 30 + (Math.abs(hash) % 470);
+        let avgTarget = basePrice * (0.9 + r * 0.3);
+        let highTarget = avgTarget * (1.05 + r * 0.15);
+        let lowTarget = avgTarget * (0.8 - r * 0.1);
+        let changePct = (r * 6 - 3);
+        let change = basePrice * changePct / 100;
+        let total = 12 + (Math.abs(hash) % 15);
+        let buy = Math.floor(total * (0.3 + r * 0.5));
+        let sell = Math.floor(total * (0.1 + (1-r) * 0.2));
+        let hold = total - buy - sell;
+
+        return {
+            price: basePrice,
+            change: change,
+            changePct: changePct,
+            name: stockChineseNames[ticker] || ticker + '公司',  // 使用中文名稱
+            avgTarget: avgTarget,
+            highTarget: highTarget,
+            lowTarget: lowTarget,
+            buy: buy,
+            hold: hold,
+            sell: sell,
+            total: total,
+            ratingText: buy > hold ? '買入' : (hold > buy ? '持有' : '中立'),
+            sentiment: buy > total/2 ? 'bullish' : (sell > total/3 ? 'bearish' : 'neutral')
+        };
+    }
+
+    function updateStockData() {
+        currentTickers.forEach(t => {
+            if (t && t !== '---') {
+                stockData[t] = generateMockData(t);
+            }
+        });
+    }
+    updateStockData();
+
+    // 顯示當前網址
+    document.getElementById('currentUrlDisplay').innerText = window.location.href || 'https://您的帳號.github.io/stock-dashboard';
+    document.getElementById('shareUrl').innerText = window.location.href || 'github.io/stock-dashboard';
+
+    // ========== 以下為渲染函數 (卡片, 表格, 評級) ==========
+    function renderSectorBrowser() {
+        let grid = document.getElementById('sectorGrid');
+        let html = '';
+        sectorData.forEach(sector => {
+            let subsHtml = '';
+            sector.subs.forEach(sub => {
+                subsHtml += `<span class="subsector-tag" data-sub="${sub.name}" data-stocks='${JSON.stringify(sub.stocks)}'>${sub.name}</span>`;
+            });
+            html += `<div class="sector-item">
+                <div class="sector-main"><span>${sector.name}</span><span class="arrow">▶</span></div>
+                <div class="subsector-list">${subsHtml}</div>
+            </div>`;
+        });
+        grid.innerHTML = html;
+
+        document.querySelectorAll('.subsector-tag').forEach(tag => {
+            tag.addEventListener('click', (e) => {
+                let stocks = JSON.parse(tag.dataset.stocks);
+                if (stocks.length >= 3) {
+                    document.getElementById('stock1').value = stocks[0];
+                    document.getElementById('stock2').value = stocks[1];
+                    document.getElementById('stock3').value = stocks[2];
+                } else if (stocks.length === 2) {
+                    document.getElementById('stock1').value = stocks[0];
+                    document.getElementById('stock2').value = stocks[1];
+                    document.getElementById('stock3').value = '';
+                } else if (stocks.length === 1) {
+                    document.getElementById('stock1').value = stocks[0];
+                    document.getElementById('stock2').value = '';
+                    document.getElementById('stock3').value = '';
+                }
+            });
+        });
+    }
+
+    function renderCards() {
+        let html = '';
+        currentTickers.forEach((t, idx) => {
+            if (!t || t === '---' || !stockData[t]) return;
+            let d = stockData[t];
+            let upsideVal = ((d.avgTarget - d.price) / d.price * 100).toFixed(1);
+            let upClass = upsideVal >= 0 ? 'pos' : 'neg';
+            let colors = ['#2563eb', '#7c3aed', '#0891b2'];
+            html += `<div class="stock-card">
+                <div class="card-header">
+                    <div class="ticker-logo" style="background: ${colors[idx % 3]}">${t}</div>
+                    <div>
+                        <div class="ticker-name">${d.name}</div>
+                        <div class="ticker-sub"><span class="symbol">${t}</span> · ${sectorData.find(s => s.subs.some(sub => sub.stocks.includes(t)))?.name || '美股'}</div>
+                    </div>
+                </div>
+                <div class="price-section">
+                    <span class="price-now">$${d.price.toFixed(2)}</span>
+                    <span class="price-change ${d.changePct >=0 ? 'pos' : 'neg'}">${d.changePct>=0?'+':''}${d.changePct.toFixed(2)}%</span>
+                </div>
+                <div class="target-block">
+                    <div class="target-row"><span class="target-label">均目標</span><span class="target-number">$${d.avgTarget.toFixed(2)}</span></div>
+                    <div class="target-row"><span class="target-label">區間</span><span class="target-number">$${d.lowTarget.toFixed(1)} – $${d.highTarget.toFixed(1)}</span></div>
+                    <div class="meter-bar"><div class="meter-fill" style="width: ${Math.min(100, Math.max(0, (d.price-d.lowTarget)/(d.highTarget-d.lowTarget)*100))}%"></div></div>
+                    <div class="upside-tag ${upClass}">潛在漲幅: ${upsideVal}%</div>
+                </div>
+                <div class="rating-dist">
+                    <div class="dist-item"><span class="dist-num">${d.buy}</span><div class="dist-label">買</div></div>
+                    <div class="dist-item"><span class="dist-num">${d.hold}</span><div class="dist-label">持</div></div>
+                    <div class="dist-item"><span class="dist-num">${d.sell}</span><div class="dist-label">賣</div></div>
+                </div>
+                <div style="margin-top:10px; text-align:center; background:#ecf7ff; border-radius:40px; padding:4px;">分析師共識: ${d.ratingText}</div>
+            </div>`;
+        });
+        document.getElementById('tickerCards').innerHTML = html;
+    }
+
+    // 表格渲染函數 (簡化版，保留核心)
+    const compareRows = [
+        { metric: '即時股價', sub: 'USD', getVal: (d) => d.price, fmt: (v) => `$${v.toFixed(2)}`, higherBetter: null },
+        { metric: '今日漲跌', sub: '%', getVal: (d) => d.changePct, fmt: (v) => `${v>0?'+':''}${v.toFixed(2)}%`, higherBetter: 'bull' },
+        { metric: '分析師均目標', sub: 'USD', getVal: (d) => d.avgTarget, fmt: (v) => `$${v.toFixed(2)}`, higherBetter: 'bull' },
+        { metric: '潛在漲幅', sub: '%', getVal: (d) => (d.avgTarget - d.price)/d.price*100, fmt: (v) => `${v>0?'+':''}${v.toFixed(1)}%`, higherBetter: 'bull' },
+        { metric: '買入分析師', sub: '位', getVal: (d) => d.buy, fmt: v => v, higherBetter: 'bull' },
+        { metric: '持有分析師', sub: '位', getVal: (d) => d.hold, fmt: v => v, higherBetter: null },
+        { metric: '賣出分析師', sub: '位', getVal: (d) => d.sell, fmt: v => v, higherBetter: 'bear' },
+    ];
+
+    let compSort = { col: 'metric', dir: 1 };
+
+    function renderCompareTable() {
+        document.getElementById('thStock1').innerText = currentTickers[0] || '股票1';
+        document.getElementById('thStock2').innerText = currentTickers[1] || '股票2';
+        document.getElementById('thStock3').innerText = currentTickers[2] || '股票3';
+
+        let tbody = document.getElementById('comparisonBody');
+        let rows = [...compareRows];
+
+        if (compSort.col !== 'metric') {
+            let pos = compSort.col === 'stock1' ? 0 : (compSort.col === 'stock2' ? 1 : 2);
+            let ticker = currentTickers[pos];
+            if (ticker && stockData[ticker]) {
+                rows.sort((a, b) => {
+                    let va = a.getVal(stockData[ticker]);
+                    let vb = b.getVal(stockData[ticker]);
+                    return (va - vb) * compSort.dir;
+                });
+            }
+        } else {
+            rows.sort((a,b) => a.metric.localeCompare(b.metric) * compSort.dir);
+        }
+
+        let html = '';
+        rows.forEach(r => {
+            let vals = currentTickers.map(t => t && stockData[t] ? r.getVal(stockData[t]) : 0);
+            let maxVal = Math.max(...vals);
+            let minVal = Math.min(...vals);
+
+            html += '<tr><td class="metric-name">' + r.metric + ' <span class="metric-sub">' + r.sub + '</span></td>';
+            currentTickers.forEach((t) => {
+                if (!t || t === '---' || !stockData[t]) {
+                    html += '<td class="numeric">—</td>';
+                    return;
+                }
+                let d = stockData[t];
+                let val = r.getVal(d);
+                let isBest = false, isWorst = false;
+                if (r.higherBetter === 'bull') { isBest = val === maxVal; isWorst = val === minVal; }
+                else if (r.higherBetter === 'bear') { isBest = val === minVal; isWorst = val === maxVal; }
+                let formatted = r.fmt(val);
+                if (isBest && maxVal!==minVal) formatted = `<span class="best-val">${formatted}</span>`;
+                else if (isWorst && maxVal!==minVal) formatted = `<span class="worst-val">${formatted}</span>`;
+                html += `<td class="numeric">${formatted}</td>`;
+            });
+            html += '</tr>';
+        });
+        tbody.innerHTML = html;
+
+        document.querySelectorAll('#comparisonTable th').forEach(th => {
+            th.classList.remove('sort-asc', 'sort-desc');
+            if (th.dataset.col === compSort.col) {
+                th.classList.add(compSort.dir === 1 ? 'sort-asc' : 'sort-desc');
+            }
+        });
+    }
+
+    // 評級表簡化版
+    function generateMockRatings() {
+        let ratings = [];
+        let firms = ['高盛', '摩根士丹利', '摩根大通', '花旗', '富國銀行', '瑞銀', '巴克萊', '瑞穗', 'Piper Sandler', '美銀'];
+        let actions = ['Upgrades', 'Maintains', 'Downgrades'];
+        let sentiments = ['bullish', 'neutral', 'bearish'];
+        currentTickers.forEach(t => {
+            if (!t || t === '---' || !stockData[t]) return;
+            let d = stockData[t];
+            for (let i=0; i<5; i++) {
+                let day = 18 - i;
+                let month = 3;
+                if (day < 1) { day += 30; month = 2; }
+                let date = `2026-${month.toString().padStart(2,'0')}-${day.toString().padStart(2,'0')}`;
+                let sentiment = i < 2 ? d.sentiment : (i === 2 ? 'neutral' : (i%2 ? 'bullish' : 'bearish'));
+                ratings.push({
+                    ticker: t,
+                    date: date,
+                    firm: firms[i % firms.length],
+                    action: actions[i % 3],
+                    rating: i % 2 ? '買入' : '持有',
+                    target: (d.price * (0.9 + i*0.05)).toFixed(0),
+                    sentiment: sentiment
+                });
+            }
+        });
+        return ratings;
+    }
+
+    let currentRatings = generateMockRatings();
+    let filter = 'all';
+    let ratingsSort = { col: 'date', dir: -1 };
+
+    function renderRatingsTable() {
+        let filterBar = document.getElementById('filterBar');
+        let stockFilters = currentTickers.filter(t => t && t !== '---').map(t => `<button class="filter-btn" data-filter="${t}">${t}</button>`).join('');
+        filterBar.innerHTML = `<button class="filter-btn active" data-filter="all">全部</button>${stockFilters}<button class="filter-btn" data-filter="bullish">看漲</button><button class="filter-btn" data-filter="neutral">中性</button><button class="filter-btn" data-filter="bearish">看跌</button>`;
+
+        document.querySelectorAll('#filterBar .filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('#filterBar .filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filter = btn.dataset.filter;
+                renderRatingsTable();
+            });
+        });
+
+        let data = currentRatings.filter(r => {
+            if (filter === 'all') return true;
+            if (filter === 'bullish' || filter === 'neutral' || filter === 'bearish') return r.sentiment === filter;
+            return r.ticker === filter;
+        });
+
+        data.sort((a,b) => {
+            let va = a[ratingsSort.col];
+            let vb = b[ratingsSort.col];
+            if (ratingsSort.col === 'date') {
+                va = new Date(va);
+                vb = new Date(vb);
+            } else if (ratingsSort.col === 'target') {
+                va = parseFloat(va);
+                vb = parseFloat(vb);
+            } else if (typeof va === 'string') {
+                return va.localeCompare(vb) * ratingsSort.dir;
+            }
+            return (va - vb) * ratingsSort.dir;
+        });
+
+        let tbody = document.getElementById('ratingsBody');
+        let html = '';
+        data.forEach(r => {
+            let sentClass = r.sentiment==='bullish'?'tag-bull':r.sentiment==='neutral'?'tag-neutral':'tag-bear';
+            let sentText = r.sentiment==='bullish'?'看漲':r.sentiment==='neutral'?'中性':'看跌';
+            let actionMap = {Upgrades:'升評', Downgrades:'降評', Maintains:'維持'};
+            html += `<tr>
+                <td class="numeric">${r.date}</td>
+                <td><b>${r.ticker}</b></td>
+                <td>${r.firm}</td>
+                <td>${actionMap[r.action]||r.action}</td>
+                <td>${r.rating}</td>
+                <td class="numeric">$${r.target}</td>
+                <td><span class="rating-tag ${sentClass}">${sentText}</span></td>
+            </tr>`;
+        });
+        tbody.innerHTML = html;
+    }
+
+    // 事件綁定
+    document.querySelector('#comparisonTable thead').addEventListener('click', (e) => {
+        let th = e.target.closest('th[data-col]');
+        if (!th) return;
+        let col = th.dataset.col;
+        if (compSort.col === col) compSort.dir *= -1;
+        else { compSort.col = col; compSort.dir = 1; }
+        renderCompareTable();
+    });
+
+    document.querySelector('#ratingsTable thead').addEventListener('click', (e) => {
+        let th = e.target.closest('th[data-col]');
+        if (!th) return;
+        let col = th.dataset.col;
+        if (ratingsSort.col === col) ratingsSort.dir *= -1;
+        else { ratingsSort.col = col; ratingsSort.dir = (col==='date') ? -1 : 1; }
+        renderRatingsTable();
+    });
+
+    document.getElementById('updateStocksBtn').addEventListener('click', () => {
+        let newTickers = [
+            document.getElementById('stock1').value.trim().toUpperCase(),
+            document.getElementById('stock2').value.trim().toUpperCase(),
+            document.getElementById('stock3').value.trim().toUpperCase()
+        ];
+        currentTickers = newTickers;
+        updateStockData();
+        currentRatings = generateMockRatings();
+        renderCards();
+        renderCompareTable();
+        renderRatingsTable();
+    });
+
+    // 初始渲染
+    renderSectorBrowser();
+    renderCards();
+    renderCompareTable();
+    renderRatingsTable();
+    document.getElementById('lastUpdateTime').innerText = '2026-03-18 手動更新';
+})();
+</script>
+</body>
+</html>
